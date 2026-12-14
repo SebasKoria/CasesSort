@@ -35,5 +35,8 @@ Content/Developers/
 Thumbs.db
 .DS_Store
 
+# Local backlog notes (source of truth is ClickUp)
+Backlog/
+
 # Claude Code local settings
 .claude/settings.local.json

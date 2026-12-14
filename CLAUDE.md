@@ -29,6 +29,7 @@ First-person sorting game for PC, single-player and fully offline, inspired by *
 ## Rules
 
 - Never add Claude (or any AI) as co-author in commits: no `Co-Authored-By` lines, no AI attribution in commit messages or PR descriptions.
+- Iterate and test in the editor (Play in Editor). Before closing any story, package a Windows build and check its acceptance criteria in the packaged game: some failures (cook errors, editor-only modules) only show up there.
 
 ## Backlog
 
