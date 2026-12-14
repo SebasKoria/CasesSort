@@ -30,6 +30,7 @@ First-person sorting game for PC, single-player and fully offline, inspired by *
 
 - Never add Claude (or any AI) as co-author in commits: no `Co-Authored-By` lines, no AI attribution in commit messages or PR descriptions.
 - Iterate and test in the editor (Play in Editor). Before closing any story, package a Windows build and check its acceptance criteria in the packaged game: some failures (cook errors, editor-only modules) only show up there.
+- Input actions and key mappings are created in C++ (`BuildInput` in the character), not as input assets. Tests live in `Source/CasesSort/Tests/` and the module root is on the include path, so includes are plain (`#include "Case.h"`).
 
 ## Backlog
 
