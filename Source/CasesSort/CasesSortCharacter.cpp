@@ -5,6 +5,7 @@
 #include "Case.h"
 #include "CaseHolder.h"
 #include "Components/CapsuleComponent.h"
+#include "Shelf.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "Engine/LocalPlayer.h"
@@ -66,9 +67,9 @@ void ACasesSortCharacter::BuildInput()
 	FlipY->bZ = false;
 	LookMapping.Modifiers.Add(FlipY);
 
-	PickUpAction = NewObject<UInputAction>(this);
-	PickUpAction->ValueType = EInputActionValueType::Boolean;
-	MappingContext->MapKey(PickUpAction, EKeys::LeftMouseButton);
+	InteractAction = NewObject<UInputAction>(this);
+	InteractAction->ValueType = EInputActionValueType::Boolean;
+	MappingContext->MapKey(InteractAction, EKeys::LeftMouseButton);
 
 	DropAction = NewObject<UInputAction>(this);
 	DropAction->ValueType = EInputActionValueType::Boolean;
@@ -99,7 +100,7 @@ void ACasesSortCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInput
 	{
 		Input->BindAction(MoveAction, ETriggerEvent::Triggered, this, &ACasesSortCharacter::Move);
 		Input->BindAction(LookAction, ETriggerEvent::Triggered, this, &ACasesSortCharacter::Look);
-		Input->BindAction(PickUpAction, ETriggerEvent::Started, this, &ACasesSortCharacter::PickUp);
+		Input->BindAction(InteractAction, ETriggerEvent::Started, this, &ACasesSortCharacter::Interact);
 		Input->BindAction(DropAction, ETriggerEvent::Started, this, &ACasesSortCharacter::Drop);
 	}
 }
@@ -118,7 +119,7 @@ void ACasesSortCharacter::Look(const FInputActionValue& Value)
 	AddControllerPitchInput(Axis.Y);
 }
 
-void ACasesSortCharacter::PickUp()
+void ACasesSortCharacter::Interact()
 {
 	const FVector Start = Camera->GetComponentLocation();
 	const FVector End = Start + Camera->GetForwardVector() * PickUpRange;
@@ -130,9 +131,24 @@ void ACasesSortCharacter::PickUp()
 		return;
 	}
 
+	if (CaseHolder->IsHolding())
+	{
+		AShelf* Shelf = Cast<AShelf>(Hit.GetActor());
+		if (Shelf && Shelf->TryPlace(Hit.ImpactPoint, CaseHolder->GetHeldCase()))
+		{
+			CaseHolder->Drop();
+		}
+		return;
+	}
+
 	ACase* Case = Cast<ACase>(Hit.GetActor());
 	if (Case && CaseHolder->TryPickUp(Case))
 	{
+		// A case standing on a shelf is attached to it: free its slot before it goes to the hand.
+		if (AShelf* Shelf = Cast<AShelf>(Case->GetAttachParentActor()))
+		{
+			Shelf->TryTakeOut(Case);
+		}
 		Case->AttachToHand(Camera, FVector(80.0f, 0.0f, -25.0f));
 	}
 }
