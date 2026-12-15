@@ -16,7 +16,8 @@ ACase::ACase()
 		Mesh->SetStaticMesh(CubeMesh.Object);
 	}
 	Mesh->SetMobility(EComponentMobility::Movable);
-	Mesh->SetRelativeScale3D(FVector(0.3f));
+	// The engine cube is 100 cm on each side.
+	Mesh->SetRelativeScale3D(FVector(SizeCm / 100.0f));
 	Mesh->SetSimulatePhysics(true);
 }
 
@@ -26,6 +27,14 @@ void ACase::AttachToHand(USceneComponent* Parent, const FVector& RelativeLocatio
 	Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	AttachToComponent(Parent, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
 	SetActorRelativeLocation(RelativeLocation);
+}
+
+void ACase::PlaceAt(const FVector& Location, const FRotator& Rotation)
+{
+	DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+	SetActorLocationAndRotation(Location, Rotation);
+	// Physics stays off so the case holds still; collision comes back so it can be aimed at later.
+	Mesh->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
 }
 
 void ACase::Release()

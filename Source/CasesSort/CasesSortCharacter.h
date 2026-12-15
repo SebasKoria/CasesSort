@@ -30,7 +30,8 @@ private:
 
 	void Move(const FInputActionValue& Value);
 	void Look(const FInputActionValue& Value);
-	void PickUp();
+	/** Left-click: places the held case on the aimed shelf slot, or picks up the aimed case with an empty hand. */
+	void Interact();
 	void Drop();
 
 	UPROPERTY(VisibleAnywhere)
@@ -46,7 +47,7 @@ private:
 	TObjectPtr<UInputAction> LookAction;
 
 	UPROPERTY()
-	TObjectPtr<UInputAction> PickUpAction;
+	TObjectPtr<UInputAction> InteractAction;
 
 	UPROPERTY()
 	TObjectPtr<UInputAction> DropAction;
