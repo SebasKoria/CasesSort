@@ -30,9 +30,12 @@ private:
 
 	void Move(const FInputActionValue& Value);
 	void Look(const FInputActionValue& Value);
-	/** Left-click: places the held case on the aimed shelf slot, or picks up the aimed case with an empty hand. */
+	/** Left-click: puts the aimed case on top of the pile, or places the top case on the aimed shelf slot. */
 	void Interact();
+	/** Right-click: drops the top case of the pile. */
 	void Drop();
+	/** Floats the cases in hand one on top of another at the right side of the screen. */
+	void LayOutPile();
 
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<UCameraComponent> Camera;

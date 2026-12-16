@@ -6,60 +6,70 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCaseHolderPickUpWhenEmptyTest,
-	"CasesSort.CaseHolder.PickUp.WhenEmpty",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCaseHolderAddPutsCaseOnTopTest,
+	"CasesSort.CaseHolder.Add.PutsCaseOnTop",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
 
-bool FCaseHolderPickUpWhenEmptyTest::RunTest(const FString& Parameters)
-{
-	UCaseHolder* Holder = NewObject<UCaseHolder>(GetTransientPackage());
-	ACase* Case = NewObject<ACase>(GetTransientPackage());
-
-	TestFalse(TEXT("Hand starts empty"), Holder->IsHolding());
-
-	const bool bPickedUp = Holder->TryPickUp(Case);
-
-	TestTrue(TEXT("Picking up with an empty hand succeeds"), bPickedUp);
-	TestTrue(TEXT("Holder is holding after pick up"), Holder->IsHolding());
-	TestEqual(TEXT("Held case is the one picked up"), Holder->GetHeldCase(), Case);
-	return true;
-}
-
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCaseHolderPickUpIgnoredWhenHoldingTest,
-	"CasesSort.CaseHolder.PickUp.IgnoredWhenHolding",
-	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
-
-bool FCaseHolderPickUpIgnoredWhenHoldingTest::RunTest(const FString& Parameters)
+bool FCaseHolderAddPutsCaseOnTopTest::RunTest(const FString& Parameters)
 {
 	UCaseHolder* Holder = NewObject<UCaseHolder>(GetTransientPackage());
 	ACase* First = NewObject<ACase>(GetTransientPackage());
 	ACase* Second = NewObject<ACase>(GetTransientPackage());
 
-	Holder->TryPickUp(First);
-	const bool bPickedUpSecond = Holder->TryPickUp(Second);
+	TestEqual(TEXT("Pile starts empty"), Holder->Num(), 0);
+	TestNull(TEXT("Empty pile has no top"), Holder->GetTop());
 
-	TestFalse(TEXT("Picking up a second case while holding one fails"), bPickedUpSecond);
-	TestEqual(TEXT("Still holding the first case"), Holder->GetHeldCase(), First);
+	TestTrue(TEXT("Adding to an empty pile succeeds"), Holder->TryAdd(First));
+	TestTrue(TEXT("Adding to a pile of 1 succeeds"), Holder->TryAdd(Second));
+
+	TestEqual(TEXT("Pile holds 2 cases"), Holder->Num(), 2);
+	TestEqual(TEXT("Last case added is on top"), Holder->GetTop(), Second);
+	TestEqual(TEXT("First case added is at the bottom"), Holder->GetCase(0), First);
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCaseHolderDropReleasesHeldCaseTest,
-	"CasesSort.CaseHolder.Drop.ReleasesHeldCase",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCaseHolderAddIgnoredWhenFullTest,
+	"CasesSort.CaseHolder.Add.IgnoredWhenFull",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
 
-bool FCaseHolderDropReleasesHeldCaseTest::RunTest(const FString& Parameters)
+bool FCaseHolderAddIgnoredWhenFullTest::RunTest(const FString& Parameters)
 {
 	UCaseHolder* Holder = NewObject<UCaseHolder>(GetTransientPackage());
-	ACase* Case = NewObject<ACase>(GetTransientPackage());
+	ACase* Third = nullptr;
 
-	TestNull(TEXT("Dropping with an empty hand returns nothing"), Holder->Drop());
+	// The story caps the pile at 3 cases.
+	for (int32 Added = 0; Added < 3; ++Added)
+	{
+		Third = NewObject<ACase>(GetTransientPackage());
+		TestTrue(TEXT("Adding below the cap succeeds"), Holder->TryAdd(Third));
+	}
+	TestTrue(TEXT("Pile of 3 is full"), Holder->IsFull());
 
-	Holder->TryPickUp(Case);
-	ACase* Dropped = Holder->Drop();
+	ACase* Fourth = NewObject<ACase>(GetTransientPackage());
+	TestFalse(TEXT("Adding a 4th case fails"), Holder->TryAdd(Fourth));
+	TestEqual(TEXT("Pile still holds 3 cases"), Holder->Num(), 3);
+	TestEqual(TEXT("Third case is still on top"), Holder->GetTop(), Third);
+	return true;
+}
 
-	TestEqual(TEXT("Drop returns the case that was held"), Dropped, Case);
-	TestFalse(TEXT("Hand is empty after dropping"), Holder->IsHolding());
-	TestNull(TEXT("No held case after dropping"), Holder->GetHeldCase());
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCaseHolderTakeTopReturnsLastAddedTest,
+	"CasesSort.CaseHolder.TakeTop.ReturnsLastAdded",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+
+bool FCaseHolderTakeTopReturnsLastAddedTest::RunTest(const FString& Parameters)
+{
+	UCaseHolder* Holder = NewObject<UCaseHolder>(GetTransientPackage());
+	ACase* First = NewObject<ACase>(GetTransientPackage());
+	ACase* Second = NewObject<ACase>(GetTransientPackage());
+
+	TestNull(TEXT("Taking from an empty pile returns nothing"), Holder->TakeTop());
+
+	Holder->TryAdd(First);
+	Holder->TryAdd(Second);
+
+	TestEqual(TEXT("Take returns the last case added"), Holder->TakeTop(), Second);
+	TestEqual(TEXT("Pile holds 1 case after taking"), Holder->Num(), 1);
+	TestEqual(TEXT("First case is now on top"), Holder->GetTop(), First);
 	return true;
 }
 

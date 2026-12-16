@@ -131,32 +131,46 @@ void ACasesSortCharacter::Interact()
 		return;
 	}
 
-	if (CaseHolder->IsHolding())
+	if (ACase* Case = Cast<ACase>(Hit.GetActor()))
 	{
-		AShelf* Shelf = Cast<AShelf>(Hit.GetActor());
-		if (Shelf && Shelf->TryPlace(Hit.ImpactPoint, CaseHolder->GetHeldCase()))
+		if (CaseHolder->TryAdd(Case))
 		{
-			CaseHolder->Drop();
+			// A case standing on a shelf is attached to it: free its slot before it goes to the hand.
+			if (AShelf* Shelf = Cast<AShelf>(Case->GetAttachParentActor()))
+			{
+				Shelf->TryTakeOut(Case);
+			}
+			Case->AttachToHand(Camera, FVector::ZeroVector);
+			LayOutPile();
 		}
 		return;
 	}
 
-	ACase* Case = Cast<ACase>(Hit.GetActor());
-	if (Case && CaseHolder->TryPickUp(Case))
+	AShelf* Shelf = Cast<AShelf>(Hit.GetActor());
+	ACase* Top = CaseHolder->GetTop();
+	if (Shelf && Top && Shelf->TryPlace(Hit.ImpactPoint, Top))
 	{
-		// A case standing on a shelf is attached to it: free its slot before it goes to the hand.
-		if (AShelf* Shelf = Cast<AShelf>(Case->GetAttachParentActor()))
-		{
-			Shelf->TryTakeOut(Case);
-		}
-		Case->AttachToHand(Camera, FVector(80.0f, 0.0f, -25.0f));
+		CaseHolder->TakeTop();
+		LayOutPile();
 	}
 }
 
 void ACasesSortCharacter::Drop()
 {
-	if (ACase* Case = CaseHolder->Drop())
+	if (ACase* Case = CaseHolder->TakeTop())
 	{
 		Case->Release();
+		LayOutPile();
+	}
+}
+
+void ACasesSortCharacter::LayOutPile()
+{
+	// Bottom case of the pile, relative to the camera in cm: ahead, to the right and below the crosshair.
+	const FVector PileBottom(80.0f, 40.0f, -35.0f);
+
+	for (int32 Index = 0; Index < CaseHolder->Num(); ++Index)
+	{
+		CaseHolder->GetCase(Index)->SetActorRelativeLocation(PileBottom + FVector(0.0f, 0.0f, Index * ACase::SizeCm));
 	}
 }
