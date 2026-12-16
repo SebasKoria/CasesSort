@@ -3,30 +3,38 @@
 #include "CaseHolder.h"
 #include "Case.h"
 
-bool UCaseHolder::TryPickUp(ACase* Case)
+bool UCaseHolder::TryAdd(ACase* Case)
 {
-	if (IsHolding())
+	if (IsFull())
 	{
 		return false;
 	}
 
-	HeldCase = Case;
+	Cases.Add(Case);
 	return true;
 }
 
-bool UCaseHolder::IsHolding() const
+ACase* UCaseHolder::TakeTop()
 {
-	return HeldCase != nullptr;
+	return Cases.IsEmpty() ? nullptr : Cases.Pop().Get();
 }
 
-ACase* UCaseHolder::GetHeldCase() const
+ACase* UCaseHolder::GetTop() const
 {
-	return HeldCase;
+	return Cases.IsEmpty() ? nullptr : Cases.Last().Get();
 }
 
-ACase* UCaseHolder::Drop()
+ACase* UCaseHolder::GetCase(int32 Index) const
 {
-	ACase* Dropped = HeldCase;
-	HeldCase = nullptr;
-	return Dropped;
+	return Cases.IsValidIndex(Index) ? Cases[Index].Get() : nullptr;
+}
+
+int32 UCaseHolder::Num() const
+{
+	return Cases.Num();
+}
+
+bool UCaseHolder::IsFull() const
+{
+	return Cases.Num() >= MaxCases;
 }
