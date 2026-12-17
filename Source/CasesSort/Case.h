@@ -7,6 +7,7 @@
 #include "Case.generated.h"
 
 class UStaticMeshComponent;
+class UTextRenderComponent;
 
 /** A phone case lying in the shop. Placeholder look: a small cube from the engine's basic shapes. */
 UCLASS()
@@ -20,7 +21,17 @@ public:
 
 	ACase();
 
+	virtual void OnConstruction(const FTransform& Transform) override;
+
 	UStaticMeshComponent* GetMesh() const { return Mesh; }
+
+	const FText& GetModelName() const { return ModelName; }
+
+	/** Sets the phone model this case is for and shows it on every text face. */
+	void SetModelName(const FText& NewModelName);
+
+	/** The text components on the case's faces, all showing the model name. */
+	const TArray<TObjectPtr<UTextRenderComponent>>& GetFaceTexts() const { return FaceTexts; }
 
 	/** Stops physics and floats the case at an offset from the given component (e.g. the camera). */
 	void AttachToHand(USceneComponent* Parent, const FVector& RelativeLocation);
@@ -34,4 +45,11 @@ public:
 private:
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<UStaticMeshComponent> Mesh;
+
+	/** Placeholder phone model name, set on each case placed in the shop. */
+	UPROPERTY(EditAnywhere)
+	FText ModelName;
+
+	UPROPERTY(VisibleAnywhere)
+	TArray<TObjectPtr<UTextRenderComponent>> FaceTexts;
 };

@@ -9,6 +9,7 @@
 class ACase;
 class UShelfSlots;
 class UStaticMeshComponent;
+class UTextRenderComponent;
 
 /**
  * A shelf with one row of case slots on top. Placeholder look: a single box from the engine's basic shapes.
@@ -21,6 +22,16 @@ class CASESSORT_API AShelf : public AActor
 
 public:
 	AShelf();
+
+	virtual void OnConstruction(const FTransform& Transform) override;
+
+	const FText& GetModelName() const { return ModelName; }
+
+	/** Sets the phone model this shelf is for and shows it on the front of the box. */
+	void SetModelName(const FText& NewModelName);
+
+	/** The text on the front of the box (the actor's +Y side). */
+	UTextRenderComponent* GetFrontText() const { return FrontText; }
 
 	/**
 	 * Puts the case in the slot nearest to the aimed point, if that slot is empty.
@@ -43,4 +54,11 @@ private:
 
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<UShelfSlots> Slots;
+
+	/** Placeholder phone model name, set on each shelf placed in the shop. */
+	UPROPERTY(EditAnywhere)
+	FText ModelName;
+
+	UPROPERTY(VisibleAnywhere)
+	TObjectPtr<UTextRenderComponent> FrontText;
 };
